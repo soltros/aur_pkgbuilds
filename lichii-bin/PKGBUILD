@@ -1,0 +1,57 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=lichii-bin
+pkgver=410
+pkgrel=1
+pkgdesc='Lichii native Nintendo Switch emulator (extracted AppImage)'
+arch=('x86_64' 'aarch64')
+url='https://github.com/zortos293/Lichii'
+license=('GPL-3.0-or-later')
+depends=('alsa-lib' 'fontconfig' 'fribidi' 'harfbuzz' 'libegl' 'libgl' 'libpulse' 'libusb' 'libxcb' 'systemd-libs' 'vulkan-icd-loader' 'xcb-util-cursor')
+makedepends=('squashfs-tools' 'python')
+provides=('lichii')
+conflicts=('lichii')
+options=('!strip')
+source_x86_64=("lichii-${pkgver}-x86_64.AppImage::https://github.com/zortos293/Lichii/releases/download/build-${pkgver}/lichii-linux-x86_64.AppImage")
+sha256sums_x86_64=('90cf654a17d2faa07e4898383cc7c63d01d551973f11b49e8e6a3c7ffe8533bd')
+source_aarch64=("lichii-${pkgver}-aarch64.AppImage::https://github.com/zortos293/Lichii/releases/download/build-${pkgver}/lichii-linux-aarch64.AppImage")
+sha256sums_aarch64=('2a128d5509a729590ffc6ca0d738a6843a7bb7f675307cf0ba9047be7030350f')
+noextract=("lichii-${pkgver}-x86_64.AppImage" "lichii-${pkgver}-aarch64.AppImage")
+
+package() {
+    local _arch="$CARCH"
+    local _img="${srcdir}/lichii-${pkgver}-${_arch}.AppImage"
+    local _offset
+    _offset=$(python3 -c "
+import struct, sys
+data = open(sys.argv[1], 'rb').read()
+cur = 0
+while True:
+    off = data.find(b'hsqs', cur)
+    if off < 0: raise SystemExit('No SquashFS superblock')
+    cur = off + 4
+    if len(data) - off < 96: continue
+    maj, min_ = struct.unpack_from('<HH', data, off + 28)
+    size = struct.unpack_from('<Q', data, off + 40)[0]
+    if (maj, min_) == (4, 0) and 96 <= size <= len(data) - off:
+        print(off); break
+" "${_img}")
+
+    local _ext="${srcdir}/extracted"
+    rm -rf "${_ext}"
+    unsquashfs -no-xattrs -no-progress -o "${_offset}" -d "${_ext}" "${_img}"
+
+    install -dm755 "${pkgdir}/usr/lib/lichii/usr" "${pkgdir}/usr/bin"
+    cp -a "${_ext}/usr/." "${pkgdir}/usr/lib/lichii/usr/"
+    find "${pkgdir}/usr/lib/lichii" -type d -exec chmod 755 {} +
+    find "${pkgdir}/usr/lib/lichii" -type f -exec chmod go+r {} +
+
+    printf '#!/bin/sh\nexec /usr/lib/lichii/usr/bin/lichii "$@"\n' > "${pkgdir}/usr/bin/lichii"
+    chmod 755 "${pkgdir}/usr/bin/lichii"
+
+    for _rel in applications icons mime; do
+        if [[ -d "${pkgdir}/usr/lib/lichii/usr/share/${_rel}" ]]; then
+            install -dm755 "${pkgdir}/usr/share/${_rel}"
+            cp -a "${pkgdir}/usr/lib/lichii/usr/share/${_rel}/." "${pkgdir}/usr/share/${_rel}/"
+        fi
+    done
+}

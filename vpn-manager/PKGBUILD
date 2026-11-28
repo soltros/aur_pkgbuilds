@@ -1,0 +1,35 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=vpn-manager
+pkgver=0.2.0
+pkgrel=1
+pkgdesc='GTK4/libadwaita desktop app for switching between Tailscale and NetworkManager WireGuard profiles'
+arch=('any')
+url='https://github.com/soltros/ubuntu_packages/tree/main/sources/vpn-manager'
+license=('MIT')
+depends=('gtk4' 'iproute2' 'libadwaita' 'networkmanager' 'polkit' 'python' 'python-gobject')
+makedepends=('git')
+optdepends=('tailscale: Tailscale VPN profile switching')
+source=("ubuntu_packages::git+https://github.com/soltros/ubuntu_packages.git")
+sha256sums=('SKIP')
+
+package() {
+    local _src="${srcdir}/ubuntu_packages/sources/vpn-manager"
+    install -dm755 "${pkgdir}/usr/share/vpn-manager" "${pkgdir}/usr/bin"
+    for _f in app.py backend.py session.py helper.py; do
+        install -Dm644 "${_src}/${_f}" "${pkgdir}/usr/share/vpn-manager/${_f}"
+    done
+
+    install -Dm644 "${_src}/io.github.soltros.VPNManager.desktop" \
+        "${pkgdir}/usr/share/applications/io.github.soltros.VPNManager.desktop"
+    install -Dm644 "${_src}/io.github.soltros.VPNManager.svg" \
+        "${pkgdir}/usr/share/icons/hicolor/scalable/apps/io.github.soltros.VPNManager.svg"
+    install -Dm644 "${_src}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+
+    printf '#!/bin/sh\nexec /usr/bin/python3 /usr/share/vpn-manager/app.py "$@"\n' \
+        > "${pkgdir}/usr/bin/vpn-manager"
+    chmod 755 "${pkgdir}/usr/bin/vpn-manager"
+
+    printf '#!/bin/sh\nexport PATH=/usr/sbin:/usr/bin:/sbin:/bin\nexec /usr/bin/python3 -I /usr/share/vpn-manager/helper.py\n' \
+        > "${pkgdir}/usr/share/vpn-manager/vpn-manager-helper"
+    chmod 755 "${pkgdir}/usr/share/vpn-manager/vpn-manager-helper"
+}

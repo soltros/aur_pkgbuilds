@@ -1,0 +1,24 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=vacuumtube-bin
+pkgver=2.1.1
+pkgrel=1
+pkgdesc='YouTube TV desktop client'
+arch=('x86_64' 'aarch64')
+url='https://github.com/shy1132/VacuumTube'
+license=('MIT')
+depends=('alsa-lib' 'at-spi2-core' 'gtk3' 'libdrm' 'libxkbcommon' 'libxss' 'libxtst' 'mesa' 'nss')
+provides=('vacuumtube')
+conflicts=('vacuumtube')
+options=('!strip' '!emptydirs')
+source_x86_64=("VacuumTube-${pkgver}-amd64.deb::https://github.com/shy1132/VacuumTube/releases/download/v${pkgver}/VacuumTube-amd64.deb")
+sha256sums_x86_64=('107dacc33ed55f953908429f38ff87e3a913df3141a0e4a6b354f3c514290710')
+source_aarch64=("VacuumTube-${pkgver}-arm64.deb::https://github.com/shy1132/VacuumTube/releases/download/v${pkgver}/VacuumTube-arm64.deb")
+sha256sums_aarch64=('7fbbc9fd2dc9de253522798f9ff7cf06fce888a4d49ccce04718d83428bcff46')
+noextract=("VacuumTube-${pkgver}-amd64.deb" "VacuumTube-${pkgver}-arm64.deb")
+
+package() {
+    local _arch="amd64"
+    [[ "$CARCH" == "aarch64" ]] && _arch="arm64"
+    bsdtar -xf "${srcdir}/VacuumTube-${pkgver}-${_arch}.deb" -C "${srcdir}"
+    bsdtar -xf "${srcdir}/data.tar."* -C "${pkgdir}"
+}

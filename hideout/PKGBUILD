@@ -1,0 +1,41 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=hideout
+pkgver=0.9.13
+pkgrel=1
+pkgdesc='GTK4/libadwaita GUI frontend for pass/GnuPG password store'
+arch=('x86_64')
+url='https://github.com/trikko/hideout'
+license=('GPL-3.0-or-later')
+depends=('glib2' 'gnupg' 'libadwaita')
+makedepends=('dub' 'git' 'ldc' 'pkgconf')
+source=("git+https://github.com/trikko/hideout.git#tag=v${pkgver}"
+        "gid::git+https://github.com/Kymorphia/gid.git#tag=v0.9.9")
+sha256sums=('SKIP' 'SKIP')
+
+prepare() {
+    cd "${srcdir}/hideout"
+    rm -rf gid
+    cp -a "${srcdir}/gid" gid
+    sed -i 's|dependency "gid:adw1" version="~>0.9.9"|dependency "gid:adw1" path="gid"|' dub.sdl
+}
+
+build() {
+    cd "${srcdir}/hideout"
+    dub build --build=release --compiler=ldc2
+}
+
+package() {
+    cd "${srcdir}/hideout"
+    install -Dm755 hideout "${pkgdir}/usr/bin/hideout"
+    install -Dm644 hideout_icon.svg \
+        "${pkgdir}/usr/share/icons/hicolor/scalable/apps/it.andreafontana.hideout.svg"
+    install -Dm644 it.andreafontana.hideout.desktop \
+        "${pkgdir}/usr/share/applications/it.andreafontana.hideout.desktop"
+    install -Dm644 data/it.andreafontana.hideout.metainfo.xml \
+        "${pkgdir}/usr/share/metainfo/it.andreafontana.hideout.metainfo.xml"
+    for _lic in LICENSE* COPYING*; do
+        if [[ -f "${_lic}" ]]; then
+            install -Dm644 "${_lic}" "${pkgdir}/usr/share/licenses/${pkgname}/${_lic}"
+        fi
+    done
+}

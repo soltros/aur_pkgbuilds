@@ -1,0 +1,61 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=hellonzb-bin
+pkgver=1.5.1
+pkgrel=1
+pkgdesc='HelloNzb Java Swing Usenet NZB downloader'
+arch=('any')
+url='https://sourceforge.net/projects/hellonzb/'
+license=('GPL-3.0-or-later')
+depends=('java-runtime' 'ca-certificates')
+optdepends=('par2cmdline: PAR2 parity archive verification and repair')
+provides=('hellonzb')
+conflicts=('hellonzb')
+options=('!strip')
+source=("HelloNzb-${pkgver}.jar::https://downloads.sourceforge.net/project/hellonzb/version%20${pkgver}/HelloNzb.jar")
+sha256sums=('c12cd91cbf991e85ae3930c4a4d31522a0b31b3ab8a42c98525387e1be2197ed')
+noextract=("HelloNzb-${pkgver}.jar")
+
+package() {
+    install -Dm644 "${srcdir}/HelloNzb-${pkgver}.jar" "${pkgdir}/usr/share/hellonzb/HelloNzb.jar"
+
+    bsdtar -xf "${srcdir}/HelloNzb-${pkgver}.jar" -C "${srcdir}" resources/icons/HelloNzb_logo_linux.png
+    install -Dm644 "${srcdir}/resources/icons/HelloNzb_logo_linux.png" \
+        "${pkgdir}/usr/share/icons/hicolor/48x48/apps/hellonzb.png"
+
+    install -dm755 "${pkgdir}/usr/bin"
+    cat > "${pkgdir}/usr/bin/hellonzb" <<'EOF'
+#!/bin/sh
+if ! command -v java >/dev/null 2>&1; then
+  echo 'HelloNzb requires Java; install java-runtime.' >&2
+  exit 127
+fi
+export _JAVA_AWT_WM_NONREPARENTING=1
+exec java -Djava.awt.headless=false -jar /usr/share/hellonzb/HelloNzb.jar "$@"
+EOF
+    chmod 755 "${pkgdir}/usr/bin/hellonzb"
+
+    install -dm755 "${pkgdir}/usr/share/applications"
+    cat > "${pkgdir}/usr/share/applications/hellonzb.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=HelloNzb
+Comment=Download NZB files from Usenet
+Exec=hellonzb %F
+Icon=hellonzb
+Terminal=false
+Categories=Network;FileTransfer;
+MimeType=application/x-nzb;
+StartupNotify=true
+EOF
+
+    install -dm755 "${pkgdir}/usr/share/mime/packages"
+    cat > "${pkgdir}/usr/share/mime/packages/hellonzb.xml" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-nzb">
+    <comment>Usenet NZB file</comment>
+    <glob pattern="*.nzb"/>
+  </mime-type>
+</mime-info>
+EOF
+}

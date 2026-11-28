@@ -1,0 +1,20 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=bitwarden-bin
+pkgver=2026.10.4
+pkgrel=1
+pkgdesc='Bitwarden password manager desktop client'
+arch=('x86_64')
+url='https://bitwarden.com/'
+license=('GPL-3.0-only')
+depends=('alsa-lib' 'at-spi2-core' 'gtk3' 'libdrm' 'libnotify' 'libsecret' 'libxss' 'libxtst' 'mesa' 'nss')
+provides=('bitwarden')
+conflicts=('bitwarden')
+options=('!strip' '!emptydirs')
+source=("https://github.com/bitwarden/clients/releases/download/desktop-v${pkgver}/Bitwarden-${pkgver}-amd64.deb")
+sha256sums=('a45a34a20a9d5becbb1c710851717583ad578597d10fbd2bd57fe597f7625f41')
+noextract=("Bitwarden-${pkgver}-amd64.deb")
+
+package() {
+    bsdtar -xf "${srcdir}/Bitwarden-${pkgver}-amd64.deb" -C "${srcdir}"
+    bsdtar -xf "${srcdir}/data.tar."* -C "${pkgdir}"
+}

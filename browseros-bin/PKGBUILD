@@ -1,0 +1,20 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=browseros-bin
+pkgver=0.52.1.1
+pkgrel=1
+pkgdesc='BrowserOS (BrowserClaw) AI-native Chromium browser'
+arch=('x86_64')
+url='https://github.com/browseros-ai/BrowserOS'
+license=('LicenseRef-custom')
+depends=('alsa-lib' 'at-spi2-core' 'cairo' 'cups' 'dbus' 'expat' 'fontconfig' 'glib2' 'gtk3' 'libdrm' 'libx11' 'libxcb' 'libxcomposite' 'libxdamage' 'libxext' 'libxfixes' 'libxkbcommon' 'libxrandr' 'mesa' 'nspr' 'nss' 'pango')
+provides=('browserclaw' 'browseros')
+conflicts=('browserclaw' 'browseros')
+options=('!strip' '!emptydirs')
+source=("https://github.com/browseros-ai/BrowserOS/releases/download/browserclaw/v0.52.0/BrowserOS_neo_v${pkgver}_amd64.deb")
+sha256sums=('d5ebe332d863768afb3c63995b092f6cab0db59290ac5859cbcc47ae001e6ada')
+noextract=("BrowserOS_neo_v${pkgver}_amd64.deb")
+
+package() {
+    bsdtar -xf "${srcdir}/BrowserOS_neo_v${pkgver}_amd64.deb" -C "${srcdir}"
+    bsdtar -xf "${srcdir}/data.tar."* -C "${pkgdir}"
+}

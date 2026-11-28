@@ -1,0 +1,21 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=recomplauncher-bin
+_pkgver=0.90.0-beta.69
+pkgver=0.90.0_beta.69
+pkgrel=1
+pkgdesc='RecompLauncher native desktop application'
+arch=('x86_64')
+url='https://github.com/elripalda/RecompLauncher'
+license=('GPL-3.0-or-later')
+depends=('cairo' 'gdk-pixbuf2' 'glib2' 'gtk3' 'libsoup3' 'webkit2gtk-4.1')
+provides=('recomp-launcher' 'recomplauncher')
+conflicts=('recomp-launcher' 'recomplauncher')
+options=('!strip' '!emptydirs')
+source=("https://github.com/elripalda/RecompLauncher/releases/download/v${_pkgver}/RecompLauncher_${_pkgver}_amd64.deb")
+sha256sums=('fa0067f116f8dbc2310ee1f9c360b849e81778477ee9a5cf474f64e27a105aaa')
+noextract=("RecompLauncher_${_pkgver}_amd64.deb")
+
+package() {
+    bsdtar -xf "${srcdir}/RecompLauncher_${_pkgver}_amd64.deb" -C "${srcdir}"
+    bsdtar -xf "${srcdir}/data.tar."* -C "${pkgdir}"
+}

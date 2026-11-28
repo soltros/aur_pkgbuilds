@@ -1,0 +1,43 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=waterfox-bin
+pkgver=6.7.9
+pkgrel=1
+pkgdesc='Privacy-focused web browser based on Firefox (binary release)'
+arch=('x86_64' 'aarch64')
+url='https://www.waterfox.net/'
+license=('MPL-2.0')
+depends=('alsa-lib' 'dbus-glib' 'gtk3' 'libpciaccess' 'libx11' 'libxtst' 'nss' 'pipewire' 'libva')
+provides=('waterfox')
+conflicts=('waterfox')
+options=('!strip')
+source_x86_64=("waterfox-${pkgver}-x86_64.tar.bz2::https://cdn.waterfox.com/waterfox/releases/${pkgver}/Linux_x86_64/waterfox-${pkgver}.tar.bz2")
+sha256sums_x86_64=('b528cca5e96a2d9676b021277c1cb632f9e10dbfa27e845866278754e0c8c5b6')
+source_aarch64=("waterfox-${pkgver}-aarch64.tar.bz2::https://cdn.waterfox.com/waterfox/releases/${pkgver}/Linux_aarch64/waterfox-${pkgver}.tar.bz2")
+sha256sums_aarch64=('6586b715b4ac92e6e4cede5347e20a1d3a456f8fe6651b193411325a66e2e261')
+
+package() {
+    install -dm755 "${pkgdir}/opt/waterfox" "${pkgdir}/usr/bin" "${pkgdir}/usr/share/applications"
+    cp -a "${srcdir}/waterfox/." "${pkgdir}/opt/waterfox/"
+    chmod +x "${pkgdir}/opt/waterfox/waterfox"
+
+    install -dm755 "${pkgdir}/opt/waterfox/distribution"
+    printf '{"policies":{"DisableAppUpdate":true}}\n' > "${pkgdir}/opt/waterfox/distribution/policies.json"
+
+    if [[ -f "${pkgdir}/opt/waterfox/browser/chrome/icons/default/default128.png" ]]; then
+        install -Dm644 "${pkgdir}/opt/waterfox/browser/chrome/icons/default/default128.png" \
+            "${pkgdir}/usr/share/icons/hicolor/128x128/apps/waterfox.png"
+    fi
+
+    printf '#!/bin/sh\nexec /opt/waterfox/waterfox "$@"\n' > "${pkgdir}/usr/bin/waterfox"
+    chmod 755 "${pkgdir}/usr/bin/waterfox"
+
+    cat > "${pkgdir}/usr/share/applications/waterfox.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Waterfox
+Exec=waterfox %U
+Icon=waterfox
+Terminal=false
+Categories=Network;WebBrowser;
+EOF
+}

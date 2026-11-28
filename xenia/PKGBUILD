@@ -1,0 +1,88 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=xenia
+_commit=95a5c3ee250f80c3b9d139658649d9ffb6db3eec
+pkgver=0.r0.g95a5c3e
+pkgrel=1
+pkgdesc='Xbox 360 emulator (pinned master revision)'
+arch=('x86_64')
+url='https://github.com/xenia-project/xenia'
+license=('BSD-3-Clause')
+depends=('alsa-lib' 'gtk3' 'libx11' 'libxcb' 'lz4' 'sdl2' 'vulkan-icd-loader')
+makedepends=('clang' 'cmake' 'git' 'lld' 'llvm' 'ninja' 'pkgconf' 'python')
+source=("git+https://github.com/xenia-project/xenia.git#commit=${_commit}")
+sha256sums=('SKIP')
+
+prepare() {
+    cd "${srcdir}/xenia"
+    local _deps=(
+        xbyak imgui catch premake-core snappy premake-export-compile-commands
+        discord-rpc rapidjson aes_128 capstone cpptoml cxxopts SDL2 utfcpp fmt
+        disruptorplus premake-cmake date xxhash FFmpeg premake-androidndk
+        FidelityFX-CAS FidelityFX-FSR Vulkan-Headers glslang SPIRV-Tools
+        VulkanMemoryAllocator
+    )
+    local _submodules=()
+    for _d in "${_deps[@]}"; do
+        _submodules+=("third_party/${_d}")
+    done
+    git submodule update --init --depth=1 -- "${_submodules[@]}"
+
+    sed -i 's/"FatalWarnings",//g' premake5.lua
+    sed -i 's/"libSDL2.so"/"libSDL2-2.0.so.0"/g' src/xenia/base/system_gnulinux.cc
+
+    for _f in mkstemp.c zipint.h; do
+        python3 -c "
+from pathlib import Path
+p = Path('third_party/premake-core/contrib/libzip/${_f}')
+old = '#include <io.h>\n#endif'
+new = '#include <io.h>\n#else\n#include <unistd.h>\n#endif'
+t = p.read_text()
+assert t.count(old) == 1, p
+p.write_text(t.replace(old, new))
+"
+    done
+}
+
+build() {
+    cd "${srcdir}/xenia"
+    make -f Bootstrap.mak linux -j"$(nproc)" -C third_party/premake-core
+    ./third_party/premake-core/bin/release/premake5 \
+        --scripts=third_party/premake-core \
+        --file=premake5.lua \
+        --os=linux \
+        --cc=clang \
+        --test-suite-mode=combined \
+        cmake
+
+    cat > build/version.h <<EOF
+#pragma once
+#define XE_BUILD_BRANCH "master"
+#define XE_BUILD_COMMIT "${_commit}"
+#define XE_BUILD_COMMIT_SHORT "${_commit:0:7}"
+#define XE_BUILD_DATE "$(date -u +%Y-%m-%d)"
+EOF
+
+    CC=clang CXX=clang++ \
+    CXXFLAGS="${CXXFLAGS} -include cstdint -Wno-error=unused-result -Wno-deprecated-literal-operator -Wno-integer-overflow" \
+    cmake -S build -B build/cmake-Release -G Ninja -DCMAKE_BUILD_TYPE=Release
+    cmake --build build/cmake-Release --parallel "$(nproc)" --target xenia-app
+}
+
+package() {
+    cd "${srcdir}/xenia"
+    install -Dm755 build/bin/Linux/Release/xenia "${pkgdir}/usr/bin/xenia"
+    install -dm755 "${pkgdir}/usr/share/applications"
+    cat > "${pkgdir}/usr/share/applications/xenia.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Xenia
+Exec=xenia %U
+Terminal=false
+Categories=Game;Emulator;
+EOF
+    for _lic in LICENSE* COPYING*; do
+        if [[ -f "${_lic}" ]]; then
+            install -Dm644 "${_lic}" "${pkgdir}/usr/share/licenses/${pkgname}/${_lic}"
+        fi
+    done
+}

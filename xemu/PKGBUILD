@@ -1,0 +1,47 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=xemu
+pkgver=0.8.139
+_commit=aa54c34cae1c09410d74c69a44210a9867fe2d16
+pkgrel=1
+pkgdesc='Original Xbox emulator'
+arch=('x86_64' 'aarch64')
+url='https://xemu.app/'
+license=('GPL-2.0-or-later')
+depends=('curl' 'glib2' 'gnutls' 'gtk3' 'libepoxy' 'libpcap' 'libsamplerate' 'libslirp' 'libusb' 'openssl' 'pipewire' 'pixman' 'sdl2' 'vulkan-icd-loader' 'zlib')
+makedepends=('clang' 'cmake' 'git' 'lld' 'llvm' 'meson' 'ninja' 'pkgconf' 'python' 'python-pip' 'python-yaml')
+source=("git+https://github.com/xemu-project/xemu.git#commit=${_commit}")
+sha256sums=('SKIP')
+
+prepare() {
+    cd "${srcdir}/xemu"
+    git submodule update --init --recursive
+}
+
+build() {
+    cd "${srcdir}/xemu"
+    printf '%s\n' "${pkgver}" > XEMU_VERSION
+    printf '%s\n' "${_commit}" > XEMU_COMMIT
+    CC=clang CXX=clang++ \
+    ./build.sh -j"$(nproc)" --prefix=/usr
+}
+
+package() {
+    cd "${srcdir}/xemu"
+    install -Dm755 dist/xemu "${pkgdir}/usr/bin/xemu"
+    install -Dm644 ui/xemu.desktop "${pkgdir}/usr/share/applications/xemu.desktop"
+    for _sz in 16 24 32 48 128 256 512; do
+        if [[ -f "ui/icons/xemu_${_sz}x${_sz}.png" ]]; then
+            install -Dm644 "ui/icons/xemu_${_sz}x${_sz}.png" \
+                "${pkgdir}/usr/share/icons/hicolor/${_sz}x${_sz}/apps/xemu.png"
+        fi
+    done
+    if [[ -f ui/icons/xemu.svg ]]; then
+        install -Dm644 ui/icons/xemu.svg \
+            "${pkgdir}/usr/share/icons/hicolor/scalable/apps/xemu.svg"
+    fi
+    for _lic in LICENSE* COPYING*; do
+        if [[ -f "${_lic}" ]]; then
+            install -Dm644 "${_lic}" "${pkgdir}/usr/share/licenses/${pkgname}/${_lic}"
+        fi
+    done
+}

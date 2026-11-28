@@ -1,0 +1,34 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=sharpemu-bin
+_pkgver=0.0.8-ember
+pkgver=0.0.8_ember
+pkgrel=1
+pkgdesc='SharpEmu multi-system emulator (binary release)'
+arch=('x86_64')
+url='https://github.com/sharpemu/sharpemu'
+license=('GPL-3.0-or-later')
+depends=('alsa-lib' 'fontconfig' 'icu' 'libglvnd' 'libice' 'libpulse' 'libsm' 'libx11' 'libxcb' 'libxcursor' 'libxext' 'libxi' 'libxkbcommon' 'libxrandr' 'libxrender' 'openssl' 'sdl2' 'vulkan-icd-loader' 'wayland' 'zlib')
+provides=('sharpemu')
+conflicts=('sharpemu')
+options=('!strip')
+source=("https://github.com/sharpemu/sharpemu/releases/download/v${_pkgver}/sharpemu-${_pkgver}-linux-x64.tar.gz")
+sha256sums=('f7908fc1d3d7bfacd44f60cc6d9c9d2b9f868b21e5cdf29b0deca6e7084b62c4')
+
+package() {
+    install -dm755 "${pkgdir}/opt/sharpemu" "${pkgdir}/usr/bin" "${pkgdir}/usr/share/applications"
+    cp -a "${srcdir}/"* "${pkgdir}/opt/sharpemu/"
+    rm -f "${pkgdir}/opt/sharpemu/sharpemu-${_pkgver}-linux-x64.tar.gz"
+    chmod +x "${pkgdir}/opt/sharpemu/SharpEmu"
+
+    printf '#!/bin/sh\nexec /opt/sharpemu/SharpEmu "$@"\n' > "${pkgdir}/usr/bin/sharpemu"
+    chmod 755 "${pkgdir}/usr/bin/sharpemu"
+
+    cat > "${pkgdir}/usr/share/applications/sharpemu.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=SharpEmu
+Exec=sharpemu %U
+Terminal=false
+Categories=Game;Emulator;
+EOF
+}

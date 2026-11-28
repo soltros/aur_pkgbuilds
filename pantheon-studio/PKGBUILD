@@ -1,0 +1,26 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=pantheon-studio
+pkgver=0.2.0
+pkgrel=1
+pkgdesc='Vala, GTK4, and Granite application for editing desktop entry names, icons, and visibility'
+arch=('x86_64' 'aarch64')
+url='https://github.com/soltros/ubuntu_packages/tree/main/sources/pantheon-studio'
+license=('GPL-3.0-or-later')
+depends=('granite7' 'gtk4' 'libgee')
+makedepends=('git' 'meson' 'ninja' 'pkgconf' 'vala')
+checkdepends=('xorg-server-xvfb' 'xorg-xauth')
+source=("ubuntu_packages::git+https://github.com/soltros/ubuntu_packages.git")
+sha256sums=('SKIP')
+
+build() {
+    arch-meson "ubuntu_packages/sources/pantheon-studio" build
+    meson compile -C build
+}
+
+check() {
+    meson test -C build --print-errorlogs
+}
+
+package() {
+    meson install -C build --destdir "${pkgdir}"
+}

@@ -1,0 +1,30 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=quick-settings-tray
+pkgver=1
+_commit=42992bb4d665469961295419aba769cc3b100981
+pkgrel=1
+pkgdesc='GNOME Shell Quick Settings Tray extension'
+arch=('any')
+url='https://github.com/soltros/quick-settings-tray'
+license=('GPL-3.0-or-later')
+depends=('gnome-shell')
+makedepends=('git' 'glib2')
+source=("git+https://github.com/soltros/quick-settings-tray.git#commit=${_commit}")
+sha256sums=('SKIP')
+
+package() {
+    local _dest="${pkgdir}/usr/share/gnome-shell/extensions/quick-settings-tray@soltros"
+    install -dm755 "${_dest}"
+    cp -a "${srcdir}/quick-settings-tray/." "${_dest}/"
+    rm -rf "${_dest}/.git"
+
+    if [[ -d "${_dest}/schemas" ]]; then
+        glib-compile-schemas --strict "${_dest}/schemas"
+    fi
+
+    for _lic in "${srcdir}/quick-settings-tray"/LICENSE* "${srcdir}/quick-settings-tray"/COPYING*; do
+        if [[ -f "${_lic}" ]]; then
+            install -Dm644 "${_lic}" "${pkgdir}/usr/share/licenses/${pkgname}/$(basename "${_lic}")"
+        fi
+    done
+}

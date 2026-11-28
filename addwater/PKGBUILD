@@ -1,0 +1,47 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=addwater
+pkgver=1.3
+pkgrel=1
+pkgdesc='Utility to install and update the Firefox GNOME theme'
+arch=('any')
+url='https://github.com/largestgithubuseronearth/addwater'
+license=('GPL-3.0-or-later')
+depends=('gtk4' 'libadwaita' 'libportal-gtk4' 'python' 'python-gobject' 'python-packaging' 'python-requests')
+makedepends=('appstream' 'desktop-file-utils' 'gettext' 'git' 'gobject-introspection' 'meson' 'ninja' 'pkgconf')
+source=("git+https://github.com/largestgithubuseronearth/addwater.git#tag=v${pkgver}")
+sha256sums=('SKIP')
+
+prepare() {
+    cd "${srcdir}/addwater"
+    python3 - <<'PY'
+from pathlib import Path
+replacements = {
+    'src/apps/firefox/firefox_paths.py': [
+        ('environ.get("HOST_XDG_CONFIG_HOME", expanduser("~/.config"))',
+         'environ.get("HOST_XDG_CONFIG_HOME", environ.get("XDG_CONFIG_HOME", expanduser("~/.config")))')
+    ],
+    'src/apps/firefox/firefox_details.py': [
+        ('cfg = ConfigParser()', 'cfg = ConfigParser(strict=False)')
+    ],
+    'src/preferences.py': [
+        ('["addwater", "--quick-update"]', '["/usr/bin/addwater", "--quick-update"]')
+    ],
+}
+for path, changes in replacements.items():
+    f = Path(path)
+    text = f.read_text()
+    for old, new in changes:
+        assert old in text, f"Patch no longer applies: {path}"
+        text = text.replace(old, new)
+    f.write_text(text)
+PY
+}
+
+build() {
+    arch-meson addwater build -Dprofile=default
+    meson compile -C build
+}
+
+package() {
+    meson install -C build --destdir "${pkgdir}"
+}

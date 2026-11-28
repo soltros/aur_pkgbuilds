@@ -1,0 +1,20 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=zettlr-bin
+pkgver=4.11.0
+pkgrel=1
+pkgdesc='Markdown editor for writing, note-taking, and publishing'
+arch=('x86_64')
+url='https://www.zettlr.com/'
+license=('GPL-3.0-or-later')
+depends=('alsa-lib' 'at-spi2-core' 'gtk3' 'libdrm' 'libnotify' 'libxss' 'libxtst' 'mesa' 'nss')
+provides=('zettlr')
+conflicts=('zettlr')
+options=('!strip' '!emptydirs')
+source=("https://github.com/Zettlr/Zettlr/releases/download/v${pkgver}/Zettlr-${pkgver}-amd64.deb")
+sha256sums=('52ade1012e395d7401ac8207f7a58244d8bed4ff2ed3fae2a370e0e9ce068cac')
+noextract=("Zettlr-${pkgver}-amd64.deb")
+
+package() {
+    bsdtar -xf "${srcdir}/Zettlr-${pkgver}-amd64.deb" -C "${srcdir}"
+    bsdtar -xf "${srcdir}/data.tar."* -C "${pkgdir}"
+}
