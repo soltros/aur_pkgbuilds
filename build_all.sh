@@ -6,7 +6,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DRY_RUN=0
 BUILD_ONLY=0
 FORCE=0
-CONTINUE_ON_ERROR=0
+CONTINUE_ON_ERROR=1
 
 usage() {
     cat <<'EOF'
@@ -19,7 +19,8 @@ Options:
   --dry-run             List packages in build order without running makepkg
   --build-only          Build packages without installing them
   --force               Pass -f to makepkg to rebuild existing packages
-  --continue-on-error   Continue building remaining packages if one fails
+  --fail-fast           Stop immediately if a package fails to build
+  --continue-on-error   Continue building remaining packages if one fails (default)
   -h, --help            Show this help message
 EOF
 }
@@ -36,6 +37,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --force)
             FORCE=1
+            shift
+            ;;
+        --fail-fast)
+            CONTINUE_ON_ERROR=0
             shift
             ;;
         --continue-on-error)
