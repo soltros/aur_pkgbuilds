@@ -111,19 +111,44 @@ MAKEPKG_FLAGS=(--noconfirm)
 [[ "$FORCE" -eq 1 ]] && MAKEPKG_FLAGS+=(-f)
 
 SUCCEEDED=()
+SKIPPED=()
 FAILED=()
 BUILT_PKGS=()
 
 for pb in "${PKGBUILDS[@]}"; do
     pkg_dir="$(dirname "$pb")"
     pkg_name="$(basename "$pkg_dir")"
+    idx=$(( ${#SUCCEEDED[@]} + ${#SKIPPED[@]} + ${#FAILED[@]} + 1 ))
+
+    mapfile -t EXPECTED_PKGS < <(cd "$pkg_dir" && makepkg --packagelist)
+    ALL_BUILT=1
+    for pkgfile in "${EXPECTED_PKGS[@]}"; do
+        if [[ ! -f "$pkgfile" ]]; then
+            ALL_BUILT=0
+            break
+        fi
+    done
+
+    if [[ "$FORCE" -eq 0 && "$ALL_BUILT" -eq 1 && "${#EXPECTED_PKGS[@]}" -gt 0 ]]; then
+        pkg_ver="$(bash -c "source \"$pb\"; echo \"\${pkgver}-\${pkgrel}\"")"
+        installed_ver="$(pacman -Q "$pkg_name" 2>/dev/null | awk '{print $2}' || true)"
+        if [[ "$installed_ver" == "$pkg_ver" ]]; then
+            echo "==> [${idx}/${#PKGBUILDS[@]}] Skipping ${pkg_name} (already built and installed: ${pkg_ver})"
+        else
+            echo "==> [${idx}/${#PKGBUILDS[@]}] Using existing build for ${pkg_name} (queued for install)"
+            BUILT_PKGS+=("${EXPECTED_PKGS[@]}")
+        fi
+        SKIPPED+=("$pkg_name")
+        continue
+    fi
+
     echo ""
-    echo "==> [$(( ${#SUCCEEDED[@]} + ${#FAILED[@]} + 1 ))/${#PKGBUILDS[@]}] Building ${pkg_name}..."
+    echo "==> [${idx}/${#PKGBUILDS[@]}] Building ${pkg_name}..."
     if (cd "$pkg_dir" && makepkg "${MAKEPKG_FLAGS[@]}"); then
         SUCCEEDED+=("$pkg_name")
-        while IFS= read -r pkgfile; do
+        for pkgfile in "${EXPECTED_PKGS[@]}"; do
             [[ -f "$pkgfile" ]] && BUILT_PKGS+=("$pkgfile")
-        done < <(cd "$pkg_dir" && makepkg --packagelist)
+        done
     else
         FAILED+=("$pkg_name")
         echo "FAILED: ${pkg_name}" >&2
@@ -142,7 +167,8 @@ fi
 
 echo ""
 echo "=== Build Summary ==="
-echo "Succeeded (${#SUCCEEDED[@]}): ${SUCCEEDED[*]:-none}"
+echo "Built (${#SUCCEEDED[@]}):     ${SUCCEEDED[*]:-none}"
+echo "Skipped (${#SKIPPED[@]}):   ${SKIPPED[*]:-none}"
 if [[ "${#FAILED[@]}" -gt 0 ]]; then
     echo "Failed (${#FAILED[@]}): ${FAILED[*]}" >&2
     exit 1
