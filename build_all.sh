@@ -13,7 +13,7 @@ usage() {
     cat <<'EOF'
 Usage: build_all.sh [OPTIONS]
 
-Build and install every PKGBUILD in this repository using a single batched
+Build and install every PKGBUILD (including supernova-tui-bin) using a single batched
 dependency install and a single batched package install (minimizing sudo prompts).
 
 Options:
@@ -125,7 +125,7 @@ if [[ "${#ALL_DEPS[@]}" -gt 0 ]]; then
     fi
 fi
 
-# 2. Build all 24 packages as normal user (no sudo prompts during builds).
+# 2. Build all discovered packages as normal user (no sudo prompts during builds).
 MAKEPKG_FLAGS=(--noconfirm)
 [[ "$FORCE" -eq 1 ]] && MAKEPKG_FLAGS+=(-f)
 
@@ -139,6 +139,29 @@ for pb in "${PKGBUILDS[@]}"; do
     pkg_name="$(basename "$pkg_dir")"
     idx=$(( ${#SUCCEEDED[@]} + ${#SKIPPED[@]} + ${#FAILED[@]} + 1 ))
 
+    # Query actual package names (not directory aliases) and full Arch versions.
+    mapfile -t PACKAGE_META < <(cd "$pkg_dir" && bash -c 'source ./PKGBUILD; printf "%s\n" "${epoch:+$epoch:}$pkgver-$pkgrel" "${pkgname[@]}"')
+    if [[ "$FORCE" -eq 0 && "$BUILD_ONLY" -eq 0 && "${#PACKAGE_META[@]}" -gt 1 ]]; then
+        pkg_ver="${PACKAGE_META[0]}"
+        all_current=1
+        for actual_name in "${PACKAGE_META[@]:1}"; do
+            installed_ver="$(pacman -Q "$actual_name" 2>/dev/null | awk '{print $2}' || true)"
+            if [[ -z "$installed_ver" ]] || [[ "$(vercmp "$installed_ver" "$pkg_ver")" -lt 0 ]]; then
+                all_current=0
+                break
+            fi
+        done
+        # Pinned VCS recipes can use non-monotonic hash-derived versions.
+        if [[ "$pkg_name" == "xenia" && "$installed_ver" != "$pkg_ver" ]]; then
+            all_current=0
+        fi
+        if [[ "$all_current" -eq 1 ]]; then
+            echo "==> [${idx}/${#PKGBUILDS[@]}] Skipping ${pkg_name} (installed version current)"
+            SKIPPED+=("$pkg_name")
+            continue
+        fi
+    fi
+
     mapfile -t EXPECTED_PKGS < <(cd "$pkg_dir" && makepkg --packagelist)
     ALL_BUILT=1
     for pkgfile in "${EXPECTED_PKGS[@]}"; do
@@ -151,7 +174,7 @@ for pb in "${PKGBUILDS[@]}"; do
     if [[ "$FORCE" -eq 0 && "$ALL_BUILT" -eq 1 && "${#EXPECTED_PKGS[@]}" -gt 0 ]]; then
         pkg_ver="$(bash -c "source \"$pb\"; echo \"\${pkgver}-\${pkgrel}\"")"
         installed_ver="$(pacman -Q "$pkg_name" 2>/dev/null | awk '{print $2}' || true)"
-        if [[ "$installed_ver" == "$pkg_ver" ]]; then
+        if [[ "$BUILD_ONLY" -eq 0 && "$installed_ver" == "$pkg_ver" ]]; then
             echo "==> [${idx}/${#PKGBUILDS[@]}] Skipping ${pkg_name} (already built and installed: ${pkg_ver})"
         else
             echo "==> [${idx}/${#PKGBUILDS[@]}] Using existing build for ${pkg_name} (queued for install)"
