@@ -61,6 +61,8 @@ import os
 from pathlib import Path
 import re
 import sys
+import shutil
+import subprocess
 import tarfile
 import urllib.parse
 import urllib.request
@@ -101,6 +103,7 @@ TRACKS = {
         "repo": "browseros-ai/BrowserOS",
         "asset_pattern": r"^BrowserOS_neo_v(?P<version>[0-9.]+)_amd64\.deb$",
     },
+    "supernova-tui-bin": {"kind": "release", "repo": "soltros/supernova-tui", "prefix": "v"},
     "silo-bin": {"kind": "release", "repo": "no-faff/Silo", "prefix": "v"},
     "hellonzb-bin": {"kind": "local"},
     "termsmith": {"kind": "local"},
@@ -207,7 +210,7 @@ def arch_pkgver(ver: str) -> str:
 def read_pkgbuild_vars(pb_path: Path) -> dict:
     text = pb_path.read_text()
     vars_found = {}
-    for key in ("pkgname", "pkgver", "_pkgver", "_commit", "pkgrel"):
+    for key in ("pkgname", "pkgver", "_pkgver", "_commit", "pkgrel", "epoch", "url"):
         m = re.search(rf"(?m)^{key}=([^\n#]+)", text)
         if m:
             vars_found[key] = m.group(1).strip().strip("'\"")
@@ -235,6 +238,9 @@ def expand_urls(pb_text: str, var_name: str, pkgver: str, raw_ver: str) -> list:
     urls = []
     for a, b in items:
         s = (a or b).split("::", 1)[-1]
+        base_url = re.search(r"(?m)^url=['\"]?([^'\"\n]+)", pb_text)
+        if base_url:
+            s = s.replace("${url}", base_url.group(1)).replace("$url", base_url.group(1))
         s = s.replace("${pkgver}", pkgver).replace("$pkgver", pkgver)
         s = s.replace("${_pkgver}", raw_ver).replace("$_pkgver", raw_ver)
         if s.startswith("https://"):
@@ -249,7 +255,8 @@ def update_pkgbuild(pb_path: Path, track: dict, latest: str, extra: dict) -> Non
         text = replace_var(text, "_commit", latest)
         if pb_path.parent.name == "xenia":
             text = replace_var(text, "pkgver", f"0.r0.g{latest[:7]}")
-        text = replace_var(text, "pkgrel", "1")
+        rel = "1" if pb_path.parent.name == "xenia" else str(int(read_pkgbuild_vars(pb_path).get("pkgrel", "1")) + 1)
+        text = replace_var(text, "pkgrel", rel)
         pb_path.write_text(text)
         return
 
@@ -293,6 +300,26 @@ def update_pkgbuild(pb_path: Path, track: dict, latest: str, extra: dict) -> Non
     pb_path.write_text(text)
 
 
+def installed_version(name):
+    if not shutil.which("pacman"):
+        return None
+    result = subprocess.run(["pacman", "-Q", name], capture_output=True, text=True)
+    if result.returncode == 0:
+        return result.stdout.strip().split(maxsplit=1)[1]
+    return None
+
+
+def package_version(vars_found):
+    epoch = vars_found.get("epoch", "0")
+    return (epoch + ":" if epoch != "0" else "") + vars_found["pkgver"] + "-" + vars_found["pkgrel"]
+
+
+def compare_versions(a, b):
+    if shutil.which("vercmp"):
+        return int(subprocess.check_output(["vercmp", a, b], text=True).strip())
+    return (ver_tuple(a) > ver_tuple(b)) - (ver_tuple(a) < ver_tuple(b))
+
+
 rows = []
 updated_pkgs = []
 
@@ -319,15 +346,31 @@ for aur_name, track in TRACKS.items():
         if track["kind"] == "commit":
             is_update = not latest.startswith(pb_current)
         else:
-            is_update = (latest != pb_current) and (arch_pkgver(latest) != pb_vars.get("pkgver"))
+            is_update = compare_versions(arch_pkgver(latest), pb_vars["pkgver"]) > 0
 
+        installed = installed_version(pb_vars.get("pkgname", aur_name))
+        desired = dict(pb_vars)
         if is_update:
+            if track["kind"] == "commit":
+                if aur_name == "xenia":
+                    desired["pkgver"] = f"0.r0.g{latest[:7]}"
+                    desired["pkgrel"] = "1"
+                else:
+                    desired["pkgrel"] = str(int(pb_vars["pkgrel"]) + 1)
+            else:
+                desired["pkgver"] = arch_pkgver(latest)
+                desired["pkgrel"] = "1"
             if not dry_run:
                 update_pkgbuild(pb_path, track, latest, extra)
+        wanted = package_version(desired)
+        pending = (is_update if installed is None else
+                   (installed != wanted if aur_name == "xenia" else compare_versions(installed, wanted) < 0))
+        if pending:
             updated_pkgs.append(aur_name)
-            rows.append({"aur": aur_name, "status": "update", "current": pb_current, "latest": latest})
-        else:
-            rows.append({"aur": aur_name, "status": "current", "current": pb_current, "latest": latest})
+        status = "update" if pending else ("recipe" if is_update else "current")
+        rows.append({"aur": aur_name, "status": status,
+                     "current": installed or package_version(pb_vars), "latest": wanted,
+                     "recipe_changed": is_update})
     except Exception as exc:
         rows.append({"aur": aur_name, "status": "error", "current": pb_current, "latest": "unknown", "error": str(exc)})
 
@@ -344,7 +387,7 @@ for r in rows:
 if updates:
     print("\n## Updates Available:")
     for r in updates:
-        action = "(dry-run)" if dry_run else "(PKGBUILD updated)"
+        action = "(dry-run)" if dry_run else "(PKGBUILD updated)" if r.get("recipe_changed") else "(installation pending)"
         print(f"  - {r['aur']}: {r['current']} -> {r['latest']} {action}")
 
 if errors:
@@ -369,7 +412,7 @@ fi
 
 if [[ ! -s "$UPDATED_LIST_FILE" ]]; then
     echo ""
-    echo "All AUR PKGBUILDs are up to date. Nothing to build."
+    echo "No pending package builds detected. See report above for scan errors."
     exit 0
 fi
 
@@ -402,6 +445,6 @@ while IFS= read -r pkg; do
     echo "==> Building ${pkg}..."
     (
         cd "${AUR_DIR}/${pkg}"
-        makepkg -si --needed --noconfirm
+        makepkg -sif --needed --noconfirm
     )
 done < "$UPDATED_LIST_FILE"
