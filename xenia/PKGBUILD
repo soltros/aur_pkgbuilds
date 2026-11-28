@@ -8,7 +8,7 @@ arch=('x86_64')
 url='https://github.com/xenia-project/xenia'
 license=('BSD-3-Clause')
 depends=('alsa-lib' 'gtk3' 'libx11' 'libxcb' 'lz4' 'sdl2' 'vulkan-icd-loader')
-makedepends=('clang' 'cmake' 'git' 'lld' 'llvm' 'ninja' 'pkgconf' 'python')
+makedepends=('clang' 'cmake' 'git' 'lld' 'llvm' 'ninja' 'pkgconf' 'python' 'vulkan-headers')
 source=("git+https://github.com/xenia-project/xenia.git#commit=${_commit}")
 sha256sums=('SKIP')
 

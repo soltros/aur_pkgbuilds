@@ -8,7 +8,7 @@ arch=('x86_64' 'aarch64')
 url='https://xemu.app/'
 license=('GPL-2.0-or-later')
 depends=('curl' 'glib2' 'gnutls' 'gtk3' 'libepoxy' 'libpcap' 'libsamplerate' 'libslirp' 'libusb' 'openssl' 'pipewire' 'pixman' 'sdl2' 'vulkan-icd-loader' 'zlib')
-makedepends=('clang' 'cmake' 'git' 'lld' 'llvm' 'meson' 'ninja' 'pkgconf' 'python' 'python-pip' 'python-yaml')
+makedepends=('clang' 'cmake' 'git' 'lld' 'llvm' 'meson' 'ninja' 'pkgconf' 'python' 'python-pip' 'python-yaml' 'vulkan-headers')
 source=("git+https://github.com/xemu-project/xemu.git#commit=${_commit}")
 sha256sums=('SKIP')
 
