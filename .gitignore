@@ -1,16 +1,11 @@
-# makepkg build & package artifacts
-*/src/
-*/pkg/
-*.pkg.tar.zst
-*.pkg.tar.xz
-*.pkg.tar.gz
-*.log
+/*
+!/*/
+/*/*
+!/*/PKGBUILD
+!/.gitignore
 
-# Downloaded archives/binaries
-*.deb
-*.AppImage
-*.jar
-*.tar.gz
-*.tar.bz2
-*.tar.xz
-*.zip
+# Never include generated source or package directories
+**/src/
+**/pkg/
+**/build/
+**/.cache/
