@@ -1,0 +1,20 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=supernova-tui-bin
+pkgver=0.1.1
+pkgrel=1
+pkgdesc='Terminal UI client for the Supernova music server'
+arch=('x86_64')
+url='https://github.com/soltros/supernova-tui'
+license=('GPL-3.0-or-later')
+depends=('gcc-libs' 'glibc' 'mpv')
+provides=("supernova-tui=${pkgver}")
+conflicts=('supernova-tui')
+options=('!strip' '!debug')
+source=("supernova-tui-${pkgver}-linux-x86_64::${url}/releases/download/v${pkgver}/supernova-tui-linux-x86_64")
+noextract=("supernova-tui-${pkgver}-linux-x86_64")
+sha256sums=('29c305a7be6eb900323873b677e64bc8dc29b92b4254480aa5554836ae3c0008')
+
+package() {
+    install -Dm755 "${srcdir}/supernova-tui-${pkgver}-linux-x86_64" \
+        "${pkgdir}/usr/bin/supernova-tui"
+}
