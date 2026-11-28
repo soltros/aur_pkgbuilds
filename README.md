@@ -38,11 +38,26 @@ Arch Linux User Repository (AUR) `PKGBUILD` recipes maintained by Soltros.
 | `xemu-perf` | 0.8.139 | `x86_64`, `aarch64` | Experimental Vulkan shader cache build of xemu (side-by-side) |
 | `xenia` | `95a5c3e` | `x86_64` | Xbox 360 emulator (pinned master revision) |
 
-## Building a Package
+## Building Packages
 
 On Arch Linux:
 
 ```bash
+./build_all.sh                  # Build and install all 24 packages one by one
+./build_all.sh --dry-run        # Preview build order
+./build_all.sh --build-only     # Build without installing
+```
+
+Or build a single package:
+
+```bash
 cd <package-dir>
 makepkg -si
+```
+
+## Updating PKGBUILDs
+
+```bash
+./update_pkgbuilds.sh --dry-run   # Scan upstream releases and print report
+./update_pkgbuilds.sh             # Update outdated PKGBUILDs and build/install with makepkg
 ```
