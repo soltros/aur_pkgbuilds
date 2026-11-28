@@ -7,6 +7,7 @@ DRY_RUN=0
 BUILD_ONLY=0
 FORCE=0
 CONTINUE_ON_ERROR=1
+INCLUDE_GNOME=0
 
 usage() {
     cat <<'EOF'
@@ -21,6 +22,7 @@ Options:
   --force               Pass -f to makepkg to rebuild existing packages
   --fail-fast           Stop immediately if a package fails to build
   --continue-on-error   Continue building remaining packages if one fails (default)
+  --include-gnome       Include GNOME-only packages (e.g. quick-settings-tray)
   -h, --help            Show this help message
 EOF
 }
@@ -47,6 +49,10 @@ while [[ $# -gt 0 ]]; do
             CONTINUE_ON_ERROR=1
             shift
             ;;
+        --include-gnome)
+            INCLUDE_GNOME=1
+            shift
+            ;;
         -h|--help)
             usage
             exit 0
@@ -64,7 +70,15 @@ if [[ "$DRY_RUN" -eq 0 && "$EUID" -eq 0 ]]; then
     exit 1
 fi
 
-mapfile -t PKGBUILDS < <(find "$ROOT_DIR" -mindepth 2 -maxdepth 2 -name PKGBUILD | sort)
+mapfile -t ALL_PKGBUILDS < <(find "$ROOT_DIR" -mindepth 2 -maxdepth 2 -name PKGBUILD | sort)
+PKGBUILDS=()
+for pb in "${ALL_PKGBUILDS[@]}"; do
+    pkg_name="$(basename "$(dirname "$pb")")"
+    if [[ "$INCLUDE_GNOME" -eq 0 && "$pkg_name" == "quick-settings-tray" ]]; then
+        continue
+    fi
+    PKGBUILDS+=("$pb")
+done
 
 if [[ "${#PKGBUILDS[@]}" -eq 0 ]]; then
     echo "No PKGBUILD files found under ${ROOT_DIR}." >&2
