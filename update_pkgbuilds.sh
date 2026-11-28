@@ -387,6 +387,17 @@ if ! command -v makepkg >/dev/null 2>&1; then
 fi
 
 echo "## Pulling sources and building updated packages..."
+sudo -v
+(
+    while true; do
+        sudo -n true
+        sleep 50
+        kill -0 "$$" 2>/dev/null || exit 0
+    done
+) 2>/dev/null &
+SUDO_KEEPALIVE_PID=$!
+trap 'kill "$SUDO_KEEPALIVE_PID" 2>/dev/null || true; rm -f "$UPDATED_LIST_FILE"' EXIT
+
 while IFS= read -r pkg; do
     [[ -z "$pkg" ]] && continue
     echo "==> Building ${pkg}..."

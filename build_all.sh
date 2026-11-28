@@ -78,6 +78,18 @@ if ! command -v makepkg >/dev/null 2>&1; then
     exit 1
 fi
 
+# Authenticate sudo once and keep the credential timestamp alive for all 24 builds
+sudo -v
+(
+    while true; do
+        sudo -n true
+        sleep 50
+        kill -0 "$$" 2>/dev/null || exit 0
+    done
+) 2>/dev/null &
+SUDO_KEEPALIVE_PID=$!
+trap 'kill "$SUDO_KEEPALIVE_PID" 2>/dev/null || true' EXIT
+
 MAKEPKG_FLAGS=(-s --needed --noconfirm)
 [[ "$BUILD_ONLY" -eq 0 ]] && MAKEPKG_FLAGS+=(-i)
 [[ "$FORCE" -eq 1 ]] && MAKEPKG_FLAGS+=(-f)
