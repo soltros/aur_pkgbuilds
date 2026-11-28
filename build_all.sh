@@ -12,11 +12,12 @@ usage() {
     cat <<'EOF'
 Usage: build_all.sh [OPTIONS]
 
-Build and install every PKGBUILD in this repository one by one using makepkg.
+Build and install every PKGBUILD in this repository using a single batched
+dependency install and a single batched package install (minimizing sudo prompts).
 
 Options:
   --dry-run             List packages in build order without running makepkg
-  --build-only          Build packages (makepkg -s) without installing (-i)
+  --build-only          Build packages without installing them
   --force               Pass -f to makepkg to rebuild existing packages
   --continue-on-error   Continue building remaining packages if one fails
   -h, --help            Show this help message
@@ -78,32 +79,51 @@ if ! command -v makepkg >/dev/null 2>&1; then
     exit 1
 fi
 
-# Authenticate sudo once and keep the credential timestamp alive for all 24 builds
-sudo -v
-(
-    while true; do
-        sudo -n true
-        sleep 50
-        kill -0 "$$" 2>/dev/null || exit 0
-    done
-) 2>/dev/null &
-SUDO_KEEPALIVE_PID=$!
-trap 'kill "$SUDO_KEEPALIVE_PID" 2>/dev/null || true' EXIT
+# 1. Collect all dependencies across all PKGBUILDs and install missing ones in ONE sudo call.
+mapfile -t ALL_DEPS < <(
+    python3 - "${PKGBUILDS[@]}" <<'PY'
+import subprocess, sys
+deps = set()
+for pb in sys.argv[1:]:
+    out = subprocess.check_output(
+        ['bash', '-c', f'source "{pb}"; printf "%s\\n" "${{depends[@]}}" "${{makedepends[@]}}" "${{checkdepends[@]}}"'],
+        text=True
+    )
+    for line in out.splitlines():
+        d = line.strip()
+        if d:
+            deps.add(d)
+for d in sorted(deps):
+    print(d)
+PY
+)
 
-MAKEPKG_FLAGS=(-s --needed --noconfirm)
-[[ "$BUILD_ONLY" -eq 0 ]] && MAKEPKG_FLAGS+=(-i)
+if [[ "${#ALL_DEPS[@]}" -gt 0 ]]; then
+    mapfile -t MISSING_DEPS < <(pacman -T "${ALL_DEPS[@]}" || true)
+    if [[ "${#MISSING_DEPS[@]}" -gt 0 ]]; then
+        echo "==> Installing ${#MISSING_DEPS[@]} missing dependencies in one batch..."
+        sudo pacman -S --needed --noconfirm "${MISSING_DEPS[@]}"
+    fi
+fi
+
+# 2. Build all 24 packages as normal user (no sudo prompts during builds).
+MAKEPKG_FLAGS=(--noconfirm)
 [[ "$FORCE" -eq 1 ]] && MAKEPKG_FLAGS+=(-f)
 
 SUCCEEDED=()
 FAILED=()
+BUILT_PKGS=()
 
 for pb in "${PKGBUILDS[@]}"; do
     pkg_dir="$(dirname "$pb")"
     pkg_name="$(basename "$pkg_dir")"
     echo ""
-    echo "==> [${#SUCCEEDED[@]}/${#PKGBUILDS[@]}] Building ${pkg_name}..."
+    echo "==> [$(( ${#SUCCEEDED[@]} + ${#FAILED[@]} + 1 ))/${#PKGBUILDS[@]}] Building ${pkg_name}..."
     if (cd "$pkg_dir" && makepkg "${MAKEPKG_FLAGS[@]}"); then
         SUCCEEDED+=("$pkg_name")
+        while IFS= read -r pkgfile; do
+            [[ -f "$pkgfile" ]] && BUILT_PKGS+=("$pkgfile")
+        done < <(cd "$pkg_dir" && makepkg --packagelist)
     else
         FAILED+=("$pkg_name")
         echo "FAILED: ${pkg_name}" >&2
@@ -112,6 +132,13 @@ for pb in "${PKGBUILDS[@]}"; do
         fi
     fi
 done
+
+# 3. Install all built packages in ONE sudo pacman -U call.
+if [[ "$BUILD_ONLY" -eq 0 && "${#BUILT_PKGS[@]}" -gt 0 ]]; then
+    echo ""
+    echo "==> Installing ${#BUILT_PKGS[@]} built packages in one batch..."
+    sudo pacman -U --needed --noconfirm "${BUILT_PKGS[@]}"
+fi
 
 echo ""
 echo "=== Build Summary ==="
