@@ -34,8 +34,7 @@ Arch Linux User Repository (AUR) `PKGBUILD` recipes maintained by Soltros.
 | `quick-settings-tray` | 1 (`42992bb`) | `any` | GNOME Shell Quick Settings Tray extension |
 | `termsmith` | 0.2.0 | `x86_64`, `aarch64` | GTK4/Granite Alacritty profile manager |
 | `vpn-manager` | 0.2.0 | `any` | GTK4/libadwaita Tailscale & WireGuard profile switcher |
-| `xemu` | 0.8.139 | `x86_64`, `aarch64` | Original Xbox emulator |
-| `xemu-perf` | 0.8.139 | `x86_64`, `aarch64` | Experimental Vulkan shader cache build of xemu (side-by-side) |
+| `xemu-perf` | 0.8.139 | `x86_64`, `aarch64` | Experimental Vulkan shader cache build of xemu |
 | `xenia` | `95a5c3e` | `x86_64` | Xbox 360 emulator (pinned master revision) |
 
 ## Building Packages

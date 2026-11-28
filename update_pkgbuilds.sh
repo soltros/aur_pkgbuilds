@@ -110,7 +110,6 @@ TRACKS = {
     "addwater": {"kind": "tag", "repo": "largestgithubuseronearth/addwater", "prefix": "v"},
     "hideout": {"kind": "release", "repo": "trikko/hideout", "prefix": "v"},
     "xenia": {"kind": "commit", "repo": "xenia-project/xenia", "branch": "master"},
-    "xemu": {"kind": "release", "repo": "xemu-project/xemu", "prefix": "v"},
     "xemu-perf": {"kind": "release", "repo": "xemu-project/xemu", "prefix": "v"},
 }
 
