@@ -10,13 +10,16 @@ license=('GPL-2.0-or-later')
 depends=('curl' 'glib2' 'gnutls' 'gtk3' 'libepoxy' 'libpcap' 'libsamplerate' 'libslirp' 'libusb' 'openssl' 'pipewire' 'pixman' 'python' 'sdl2' 'vulkan-icd-loader' 'zlib')
 makedepends=('clang' 'cmake' 'git' 'lld' 'llvm' 'meson' 'ninja' 'pkgconf' 'python-pip' 'python-yaml')
 source=("git+https://github.com/xemu-project/xemu.git#commit=${_commit}"
-        "ubuntu_packages::git+https://github.com/soltros/ubuntu_packages.git")
-sha256sums=('SKIP' 'SKIP')
+        "vulkan-cache.patch"
+        "launcher.py")
+sha256sums=('SKIP'
+            'bf11195e0f5e9ff39fc06475edd901f32b1b0e92a123c7fc4291b3a18e058a98'
+            'f6407b19a3f646a7e75c0edc5d0aefb1457a6c6c0085c4b70bfa8dd3e116d58f')
 
 prepare() {
     cd "${srcdir}/xemu"
     git submodule update --init --recursive
-    git apply "${srcdir}/ubuntu_packages/experiments/xemu/vulkan-cache.patch"
+    git apply "${srcdir}/vulkan-cache.patch"
 }
 
 build() {
@@ -30,8 +33,7 @@ build() {
 package() {
     cd "${srcdir}/xemu"
     install -Dm755 dist/xemu "${pkgdir}/usr/lib/xemu-perf/xemu"
-    install -Dm755 "${srcdir}/ubuntu_packages/experiments/xemu/launcher.py" \
-        "${pkgdir}/usr/bin/xemu-perf"
+    install -Dm755 "${srcdir}/launcher.py" "${pkgdir}/usr/bin/xemu-perf"
 
     for _sz in 16 24 32 48 128 256 512; do
         if [[ -f "ui/icons/xemu_${_sz}x${_sz}.png" ]]; then
@@ -56,8 +58,6 @@ Terminal=false
 Categories=Game;Emulator;
 EOF
 
-    install -Dm644 "${srcdir}/ubuntu_packages/experiments/xemu/README.md" \
-        "${pkgdir}/usr/share/doc/${pkgname}/README.optimizations.md"
     for _lic in LICENSE* COPYING*; do
         if [[ -f "${_lic}" ]]; then
             install -Dm644 "${_lic}" "${pkgdir}/usr/share/licenses/${pkgname}/${_lic}"

@@ -1,6 +1,6 @@
 # Soltros AUR PKGBUILDs
 
-Arch Linux User Repository (AUR) `PKGBUILD` recipes ported from [soltros/ubuntu_packages](https://github.com/soltros/ubuntu_packages).
+Arch Linux User Repository (AUR) `PKGBUILD` recipes maintained by Soltros.
 
 ## Packages
 
@@ -9,7 +9,7 @@ Arch Linux User Repository (AUR) `PKGBUILD` recipes ported from [soltros/ubuntu_
 | Package | Version | Architectures | Description |
 |---|---|---|---|
 | `bitwarden-bin` | 2026.10.4 | `x86_64` | Bitwarden password manager desktop client |
-| `brave-bin` | 1.100.59 | `x86_64`, `aarch64` | Brave web browser (binary release, Debian hooks stripped) |
+| `brave-bin` | 1.100.59 | `x86_64`, `aarch64` | Brave web browser (binary release) |
 | `browseros-bin` | 0.52.1.1 | `x86_64` | BrowserOS (BrowserClaw) AI-native Chromium browser |
 | `chatgpt-bin` | 26.1120.50957 | `x86_64`, `aarch64` | ChatGPT desktop application for Linux |
 | `codex-bin` | 0.172.0 | `x86_64`, `aarch64` | OpenAI Codex CLI (prebuilt musl binary) |
@@ -45,13 +45,4 @@ On Arch Linux:
 ```bash
 cd <package-dir>
 makepkg -si
-```
-
-## Updating PKGBUILDs
-
-From the sibling `ubuntu_packages` repository:
-
-```bash
-./update_pkgbuilds.sh --dry-run   # Scan upstream releases and print report
-./update_pkgbuilds.sh             # Update PKGBUILDs and build with makepkg
 ```

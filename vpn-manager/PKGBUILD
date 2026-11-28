@@ -4,16 +4,13 @@ pkgver=0.2.0
 pkgrel=1
 pkgdesc='GTK4/libadwaita desktop app for switching between Tailscale and NetworkManager WireGuard profiles'
 arch=('any')
-url='https://github.com/soltros/ubuntu_packages/tree/main/sources/vpn-manager'
+url='https://github.com/soltros/aur_pkgbuilds/tree/main/vpn-manager'
 license=('MIT')
 depends=('gtk4' 'iproute2' 'libadwaita' 'networkmanager' 'polkit' 'python' 'python-gobject')
-makedepends=('git')
 optdepends=('tailscale: Tailscale VPN profile switching')
-source=("ubuntu_packages::git+https://github.com/soltros/ubuntu_packages.git")
-sha256sums=('SKIP')
 
 package() {
-    local _src="${srcdir}/ubuntu_packages/sources/vpn-manager"
+    local _src="${startdir}/files"
     install -dm755 "${pkgdir}/usr/share/vpn-manager" "${pkgdir}/usr/bin"
     for _f in app.py backend.py session.py helper.py; do
         install -Dm644 "${_src}/${_f}" "${pkgdir}/usr/share/vpn-manager/${_f}"
