@@ -1,8 +1,8 @@
 # Maintainer: Soltros <packages@soltros.info>
 pkgname=aurtui
 pkgver=0.1.0
-_commit=0847c7263ef881b2a01aa90d8a9f3bb8a2dcc5ba
-pkgrel=1
+_commit=4f72d044a70d36cca8f167203c46b4f534073798
+pkgrel=5
 pkgdesc='Terminal interface for searching, building, and restoring AUR packages'
 arch=('x86_64' 'aarch64')
 url='https://github.com/soltros/aurtui'
