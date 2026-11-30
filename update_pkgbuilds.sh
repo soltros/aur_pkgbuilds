@@ -107,6 +107,7 @@ TRACKS = {
     "silo-bin": {"kind": "release", "repo": "no-faff/Silo", "prefix": "v"},
     "hellonzb-bin": {"kind": "local"},
     "termsmith": {"kind": "local"},
+    "aurtui": {"kind": "commit", "repo": "soltros/aurtui", "branch": "main"},
     "pantheon-studio": {"kind": "local"},
     "vpn-manager": {"kind": "local"},
     "quick-settings-tray": {"kind": "commit", "repo": "soltros/quick-settings-tray", "branch": "main"},

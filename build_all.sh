@@ -13,7 +13,7 @@ usage() {
     cat <<'EOF'
 Usage: build_all.sh [OPTIONS]
 
-Build and install every PKGBUILD (including supernova-tui-bin) using a single batched
+Build and install every PKGBUILD (including aurtui and supernova-tui-bin) using a single batched
 dependency install and a single batched package install (minimizing sudo prompts).
 
 Options:

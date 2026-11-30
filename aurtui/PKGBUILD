@@ -1,0 +1,24 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=aurtui
+pkgver=0.1.0
+_commit=0847c7263ef881b2a01aa90d8a9f3bb8a2dcc5ba
+pkgrel=1
+pkgdesc='Terminal interface for searching, building, and restoring AUR packages'
+arch=('x86_64' 'aarch64')
+url='https://github.com/soltros/aurtui'
+license=('GPL-3.0-only')
+depends=('curl' 'gcc-libs' 'git' 'glibc' 'pacman')
+makedepends=('cargo')
+options=('!debug')
+source=("git+$url.git#commit=$_commit")
+sha256sums=('SKIP')
+
+build() {
+    cd "$srcdir/$pkgname"
+    cargo build --release --locked
+}
+
+package() {
+    cd "$srcdir/$pkgname"
+    install -Dm755 target/release/aurtui "$pkgdir/usr/bin/aurtui"
+}
