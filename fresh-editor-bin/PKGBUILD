@@ -1,7 +1,7 @@
 # Maintainer: Soltros <packages@soltros.info>
 pkgname=fresh-editor-bin
-_pkgver=0.5.9-1
-pkgver=0.5.9_1
+_pkgver=0.5.10-1
+pkgver=0.5.10_1
 pkgrel=1
 pkgdesc='Fresh terminal editor'
 arch=('x86_64')
@@ -11,9 +11,9 @@ depends=('gcc-libs' 'glibc')
 provides=('fresh-editor')
 conflicts=('fresh-editor')
 options=('!strip' '!emptydirs')
-source=("https://github.com/sinelaw/fresh/releases/download/v0.5.9/fresh-editor_0.5.9-1_amd64.deb")
-sha256sums=('4b8367344ba83befbce3233d16da2096cec54c388c6e1ffe5d4394bae46d7efe')
-noextract=("fresh-editor_0.5.9-1_amd64.deb")
+source=("https://github.com/sinelaw/fresh/releases/download/v0.5.10/fresh-editor_0.5.10-1_amd64.deb")
+sha256sums=('4b0933df8325e5eb9f93a67595d06f0f6b45c11e58a3eb05509a0f41bacc7228')
+noextract=("fresh-editor_0.5.10-1_amd64.deb")
 
 package() {
     bsdtar -xf "${srcdir}/fresh-editor_${_pkgver}_amd64.deb" -C "${srcdir}"
