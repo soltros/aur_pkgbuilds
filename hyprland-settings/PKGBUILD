@@ -1,7 +1,7 @@
 # Maintainer: Soltros <packages@soltros.info>
 pkgname=hyprland-settings
-pkgver=0.1.0
-_commit=7f3b691727b5aabb724852b0ff15f5af1f3edd5e
+pkgver=0.3.2
+_commit=0b34f8065ec77b37a0d7dde2f9b9cdd901aab898
 pkgrel=2
 pkgdesc='Cinnamon-inspired terminal settings center for Hyprland'
 arch=('x86_64' 'aarch64')
@@ -15,7 +15,8 @@ optdepends=(
   'gsettings-desktop-schemas: apply GTK appearance and accessibility preferences'
   'pipewire: control audio volume'
   'brightnessctl: adjust display brightness'
-  'networkmanager: manage network connections with nmtui'
+  'networkmanager: manage Wi-Fi, Ethernet, and VPN connections'
+  'networkmanager-openvpn: import OpenVPN profiles'
   'bluez-utils: manage Bluetooth devices'
   'cups: inspect printer status'
 )

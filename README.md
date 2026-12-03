@@ -28,7 +28,7 @@ Arch Linux User Repository (AUR) `PKGBUILD` recipes maintained by Soltros.
 
 | Package | Version | Architectures | Description |
 |---|---|---|---|
-| `hyprland-settings` | 0.1.0 | `x86_64`, `aarch64` | Cinnamon-inspired Ratatui settings center for Hyprland |
+| `hyprland-settings` | 0.3.2 | `x86_64`, `aarch64` | Cinnamon-inspired Ratatui settings center for Hyprland |
 | `addwater` | 1.3 | `any` | Utility to install and update the Firefox GNOME theme |
 | `hideout` | 0.9.13 | `x86_64` | GTK4/libadwaita GUI frontend for pass/GnuPG |
 | `pantheon-studio` | 0.2.0 | `x86_64`, `aarch64` | Vala/GTK4/Granite desktop entry override editor |
