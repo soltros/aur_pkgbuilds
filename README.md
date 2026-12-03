@@ -28,6 +28,7 @@ Arch Linux User Repository (AUR) `PKGBUILD` recipes maintained by Soltros.
 
 | Package | Version | Architectures | Description |
 |---|---|---|---|
+| `hyprland-settings` | 0.1.0 | `x86_64`, `aarch64` | Cinnamon-inspired Ratatui settings center for Hyprland |
 | `addwater` | 1.3 | `any` | Utility to install and update the Firefox GNOME theme |
 | `hideout` | 0.9.13 | `x86_64` | GTK4/libadwaita GUI frontend for pass/GnuPG |
 | `pantheon-studio` | 0.2.0 | `x86_64`, `aarch64` | Vala/GTK4/Granite desktop entry override editor |
@@ -42,9 +43,10 @@ Arch Linux User Repository (AUR) `PKGBUILD` recipes maintained by Soltros.
 On Arch Linux:
 
 ```bash
-./build_all.sh                  # Build and install all 24 packages one by one
+./build_all.sh                  # Build and install all packages one by one
 ./build_all.sh --dry-run        # Preview build order
 ./build_all.sh --build-only     # Build without installing
+./build_all.sh --package hyprland-settings # Build and install one package
 ```
 
 Or build a single package:

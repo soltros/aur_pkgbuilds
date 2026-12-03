@@ -8,12 +8,13 @@ BUILD_ONLY=0
 FORCE=0
 CONTINUE_ON_ERROR=1
 INCLUDE_GNOME=0
+TARGET_PKG=""
 
 usage() {
     cat <<'EOF'
 Usage: build_all.sh [OPTIONS]
 
-Build and install every PKGBUILD (including aurtui and supernova-tui-bin) using a single batched
+Build and install every PKGBUILD (including aurtui, hyprland-settings, and supernova-tui-bin) using a single batched
 dependency install and a single batched package install (minimizing sudo prompts).
 
 Options:
@@ -23,6 +24,7 @@ Options:
   --fail-fast           Stop immediately if a package fails to build
   --continue-on-error   Continue building remaining packages if one fails (default)
   --include-gnome       Include GNOME-only packages (e.g. quick-settings-tray)
+  --package <name>      Build/install only the named package directory
   -h, --help            Show this help message
 EOF
 }
@@ -53,6 +55,11 @@ while [[ $# -gt 0 ]]; do
             INCLUDE_GNOME=1
             shift
             ;;
+        --package)
+            TARGET_PKG="${2:-}"
+            [[ -z "$TARGET_PKG" ]] && { echo "Missing value for --package" >&2; exit 2; }
+            shift 2
+            ;;
         -h|--help)
             usage
             exit 0
@@ -74,6 +81,9 @@ mapfile -t ALL_PKGBUILDS < <(find "$ROOT_DIR" -mindepth 2 -maxdepth 2 -name PKGB
 PKGBUILDS=()
 for pb in "${ALL_PKGBUILDS[@]}"; do
     pkg_name="$(basename "$(dirname "$pb")")"
+    if [[ -n "$TARGET_PKG" && "$pkg_name" != "$TARGET_PKG" ]]; then
+        continue
+    fi
     if [[ "$INCLUDE_GNOME" -eq 0 && "$pkg_name" == "quick-settings-tray" ]]; then
         continue
     fi
@@ -81,7 +91,11 @@ for pb in "${ALL_PKGBUILDS[@]}"; do
 done
 
 if [[ "${#PKGBUILDS[@]}" -eq 0 ]]; then
-    echo "No PKGBUILD files found under ${ROOT_DIR}." >&2
+    if [[ -n "$TARGET_PKG" ]]; then
+        echo "No PKGBUILD found for package '${TARGET_PKG}' under ${ROOT_DIR}." >&2
+    else
+        echo "No PKGBUILD files found under ${ROOT_DIR}." >&2
+    fi
     exit 1
 fi
 

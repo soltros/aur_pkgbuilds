@@ -108,6 +108,7 @@ TRACKS = {
     "hellonzb-bin": {"kind": "local"},
     "termsmith": {"kind": "local"},
     "aurtui": {"kind": "commit", "repo": "soltros/aurtui", "branch": "main"},
+    "hyprland-settings": {"kind": "commit", "repo": "soltros/hyprland-settings", "branch": "main"},
     "pantheon-studio": {"kind": "local"},
     "vpn-manager": {"kind": "local"},
     "quick-settings-tray": {"kind": "commit", "repo": "soltros/quick-settings-tray", "branch": "main"},

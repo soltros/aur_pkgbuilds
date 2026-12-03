@@ -1,0 +1,36 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=hyprland-settings
+pkgver=0.1.0
+_commit=7f3b691727b5aabb724852b0ff15f5af1f3edd5e
+pkgrel=2
+pkgdesc='Cinnamon-inspired terminal settings center for Hyprland'
+arch=('x86_64' 'aarch64')
+url='https://github.com/soltros/hyprland-settings'
+license=('GPL-3.0-only')
+depends=('gcc-libs' 'glibc')
+makedepends=('cargo')
+optdepends=(
+  'hyprland: apply compositor settings'
+  'hyprpaper: set wallpapers'
+  'gsettings-desktop-schemas: apply GTK appearance and accessibility preferences'
+  'pipewire: control audio volume'
+  'brightnessctl: adjust display brightness'
+  'networkmanager: manage network connections with nmtui'
+  'bluez-utils: manage Bluetooth devices'
+  'cups: inspect printer status'
+)
+source=("git+$url.git#commit=$_commit")
+sha256sums=('SKIP')
+options=('!debug')
+
+build() {
+  cd "$srcdir/$pkgname"
+  cargo build --release --locked
+}
+
+package() {
+  cd "$srcdir/$pkgname"
+  install -Dm755 target/release/hyprland-settings "$pkgdir/usr/bin/hyprland-settings"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
