@@ -1,8 +1,8 @@
 # Maintainer: Soltros <packages@soltros.info>
 pkgname=hyprland-settings
 pkgver=0.3.2
-_commit=a9980c50994dc65f9aeed9eade45b3f74e4a773b
-pkgrel=3
+_commit=f7c7c0ef4d593befbc1337129889349400b77baa
+pkgrel=5
 pkgdesc='Cinnamon-inspired terminal settings center for Hyprland'
 arch=('x86_64' 'aarch64')
 url='https://github.com/soltros/hyprland-settings'
