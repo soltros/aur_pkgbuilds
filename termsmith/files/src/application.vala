@@ -6,13 +6,15 @@ public class TerminalProfile : Object {
     public string directory { get; set; }
     public string command { get; set; }
     public string icon { get; set; }
+    public string terminal { get; set; }
 
-    public TerminalProfile (string id, string name, string directory, string command, string icon) {
+    public TerminalProfile (string id, string name, string directory, string command, string icon, string terminal = "alacritty") {
         this.id = id;
         this.name = name;
         this.directory = directory;
         this.command = command;
         this.icon = icon;
+        this.terminal = terminal;
     }
 }
 
@@ -26,6 +28,7 @@ public class TermsmithApp : Gtk.Application {
     private Gtk.Entry name_entry;
     private Gtk.Entry directory_entry;
     private Gtk.Entry command_entry;
+    private Gtk.Entry terminal_entry;
     private Gtk.Button icon_button;
     private Gtk.Image icon_preview;
     private Gtk.Label icon_name_label;
@@ -102,7 +105,7 @@ public class TermsmithApp : Gtk.Application {
         window = new Gtk.ApplicationWindow (this) {
             title = "Termsmith",
             default_width = 780,
-            default_height = 500
+            default_height = 570
         };
 
         var header = new Gtk.HeaderBar ();
@@ -156,7 +159,16 @@ public class TermsmithApp : Gtk.Application {
         name_entry = add_field (grid, 0, "Name", "Project Shell");
         directory_entry = add_field (grid, 1, "Working Folder", Environment.get_home_dir ());
         command_entry = add_field (grid, 2, "Startup Command", DEFAULT_COMMAND);
-        add_icon_field (grid, 3);
+        terminal_entry = add_field (grid, 3, "Terminal", "alacritty");
+        terminal_entry.tooltip_text = "Executable or custom command template, e.g. konsole, kitty, foot, or my-terminal -e {command}";
+        add_icon_field (grid, 4);
+
+        var terminal_hint = new Gtk.Label ("Use alacritty, konsole, kitty, foot, gnome-terminal, xfce4-terminal, ghostty, xterm or xdg-terminal-exec. For other terminals or extra flags, enter a command template with {command} (expanded into separate shell arguments). Optional placeholders: {directory}, {title}.") {
+            xalign = 0,
+            wrap = true
+        };
+        terminal_hint.add_css_class ("dim-label");
+        editor.append (terminal_hint);
 
         var hint = new Gtk.Label ("The command runs through your login shell. Leave it blank to open a normal shell.") {
             xalign = 0,
@@ -345,7 +357,8 @@ public class TermsmithApp : Gtk.Application {
                     key_file.get_string (group, "name"),
                     key_file.get_string (group, "directory"),
                     key_file.get_string (group, "command"),
-                    key_file.has_key (group, "icon") ? key_file.get_string (group, "icon") : DEFAULT_ICON
+                    key_file.has_key (group, "icon") ? key_file.get_string (group, "icon") : DEFAULT_ICON,
+                    key_file.has_key (group, "terminal") ? key_file.get_string (group, "terminal") : "alacritty"
                 ));
             }
         } catch (Error error) {
@@ -360,6 +373,7 @@ public class TermsmithApp : Gtk.Application {
             key_file.set_string (profile.id, "directory", profile.directory);
             key_file.set_string (profile.id, "command", profile.command);
             key_file.set_string (profile.id, "icon", profile.icon);
+            key_file.set_string (profile.id, "terminal", profile.terminal);
         }
 
         var directory = Path.get_dirname (config_path ());
@@ -419,6 +433,7 @@ public class TermsmithApp : Gtk.Application {
                 name_entry.text = profile.name;
                 directory_entry.text = profile.directory;
                 command_entry.text = profile.command;
+                terminal_entry.text = profile.terminal;
                 set_selected_icon (profile.icon);
                 set_editor_sensitive (true);
                 return;
@@ -443,6 +458,7 @@ public class TermsmithApp : Gtk.Application {
         selected_profile.name = name_entry.text.strip ().length > 0 ? name_entry.text.strip () : "Unnamed Profile";
         selected_profile.directory = directory_entry.text.strip ().length > 0 ? directory_entry.text.strip () : Environment.get_home_dir ();
         selected_profile.command = command_entry.text;
+        selected_profile.terminal = terminal_entry.text.strip ().length > 0 ? terminal_entry.text.strip () : "alacritty";
         selected_profile.icon = selected_icon;
         save_profiles ();
         var id = selected_profile.id;
@@ -465,18 +481,77 @@ public class TermsmithApp : Gtk.Application {
         var command = profile.command.strip ();
         if (command.length == 0) command = "exec " + Shell.quote (shell);
 
-        string[] argv = {
-            "alacritty",
-            "--working-directory", profile.directory,
-            "--title", profile.name,
-            "-e", shell, "-lc", command
-        };
-
         try {
-            new Subprocess.newv (argv, SubprocessFlags.NONE);
+            var argv = terminal_argv (profile, shell, command);
+            var launcher = new SubprocessLauncher (SubprocessFlags.NONE);
+            launcher.set_cwd (profile.directory);
+            launcher.spawnv (argv);
         } catch (Error error) {
-            show_error ("Couldn’t launch Alacritty", error.message);
+            show_error ("Couldn’t launch terminal", profile.terminal + ": " + error.message);
         }
+    }
+
+    private string[] terminal_argv (TerminalProfile profile, string shell, string command) throws Error {
+        string[] tokens;
+        Shell.parse_argv (profile.terminal, out tokens);
+        if (tokens.length == 0 || tokens[0].length == 0)
+            throw new IOError.INVALID_ARGUMENT ("Enter a terminal executable.");
+        string[] payload = { shell, "-lc", command };
+        var args = new Gee.ArrayList<string> ();
+        bool has_command = false;
+        foreach (var token in tokens) {
+            switch (token) {
+            case "{command}":
+                foreach (var part in payload) args.add (part);
+                has_command = true;
+                break;
+            case "{directory}":
+                args.add (profile.directory);
+                break;
+            case "{title}":
+                args.add (profile.name);
+                break;
+            default:
+                args.add (token);
+                break;
+            }
+        }
+        if (has_command) return args.to_array ();
+        if (tokens.length != 1)
+            throw new IOError.INVALID_ARGUMENT ("Custom terminal arguments require a separate {command} placeholder.");
+
+        switch (Path.get_basename (tokens[0])) {
+        case "alacritty":
+            foreach (var arg in new string[] {"--working-directory", profile.directory, "--title", profile.name, "-e"}) args.add (arg);
+            break;
+        case "konsole":
+            foreach (var arg in new string[] {"--workdir", profile.directory, "-p", "tabtitle=" + profile.name, "-e"}) args.add (arg);
+            break;
+        case "kitty":
+            foreach (var arg in new string[] {"--directory", profile.directory, "--title", profile.name}) args.add (arg);
+            break;
+        case "foot":
+            foreach (var arg in new string[] {"--working-directory=" + profile.directory, "--title=" + profile.name}) args.add (arg);
+            break;
+        case "gnome-terminal":
+            foreach (var arg in new string[] {"--working-directory=" + profile.directory, "--title=" + profile.name, "--"}) args.add (arg);
+            break;
+        case "xfce4-terminal":
+            foreach (var arg in new string[] {"--working-directory=" + profile.directory, "--title=" + profile.name, "-x"}) args.add (arg);
+            break;
+        case "ghostty":
+            foreach (var arg in new string[] {"--working-directory=" + profile.directory, "--title=" + profile.name, "-e"}) args.add (arg);
+            break;
+        case "xterm":
+            foreach (var arg in new string[] {"-T", profile.name, "-e"}) args.add (arg);
+            break;
+        case "xdg-terminal-exec":
+            break;
+        default:
+            throw new IOError.INVALID_ARGUMENT ("For this terminal, enter a custom template such as my-terminal -e {command}, using its supported execution flags.");
+        }
+        foreach (var part in payload) args.add (part);
+        return args.to_array ();
     }
 
     private void create_shortcut () {
@@ -514,6 +589,7 @@ public class TermsmithApp : Gtk.Application {
         name_entry.text = "";
         directory_entry.text = "";
         command_entry.text = "";
+        terminal_entry.text = "";
         set_selected_icon (DEFAULT_ICON);
         set_editor_sensitive (false);
     }
@@ -522,6 +598,7 @@ public class TermsmithApp : Gtk.Application {
         name_entry.sensitive = sensitive;
         directory_entry.sensitive = sensitive;
         command_entry.sensitive = sensitive;
+        terminal_entry.sensitive = sensitive;
         icon_button.sensitive = sensitive;
         save_button.sensitive = sensitive;
         launch_button.sensitive = sensitive;

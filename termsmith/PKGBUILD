@@ -1,14 +1,14 @@
 # Maintainer: Soltros <packages@soltros.info>
 pkgname=termsmith
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
-pkgdesc='GTK4 and Granite application for managing reusable Alacritty terminal profiles'
+pkgdesc='GTK4 and Granite application for managing reusable terminal profiles'
 arch=('x86_64' 'aarch64')
 url='https://github.com/soltros/aur_pkgbuilds/tree/main/termsmith'
 license=('GPL-3.0-or-later')
 depends=('granite7' 'gtk4' 'libgee')
 makedepends=('meson' 'ninja' 'pkgconf' 'vala')
-optdepends=('alacritty: Terminal emulator launched by profiles')
+optdepends=('alacritty: Default terminal emulator' 'konsole: KDE terminal emulator' 'kitty: Terminal emulator' 'foot: Wayland terminal emulator' 'gnome-terminal: GNOME terminal emulator' 'xfce4-terminal: Xfce terminal emulator' 'ghostty: Terminal emulator' 'xterm: X11 terminal emulator' 'xdg-terminal-exec: Default terminal launcher')
 
 build() {
     arch-meson "${startdir}/files" build
