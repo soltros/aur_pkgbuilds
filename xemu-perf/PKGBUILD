@@ -1,7 +1,7 @@
 # Maintainer: Soltros <packages@soltros.info>
 pkgname=xemu-perf
-pkgver=0.8.139
-_commit=aa54c34cae1c09410d74c69a44210a9867fe2d16
+pkgver=0.8.140
+_commit=04ff7fb4a750496e311498550bfb8ce5f54b7534
 pkgrel=1
 pkgdesc='Experimental Vulkan shader cache build of xemu installed side-by-side'
 arch=('x86_64' 'aarch64')
