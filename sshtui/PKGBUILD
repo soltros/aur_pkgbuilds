@@ -1,0 +1,32 @@
+# Maintainer: Soltros <packages@soltros.info>
+pkgname=sshtui
+pkgver=0.1.0
+_commit=42caeea1a717b7afc646d4d271e998df58298fac
+pkgrel=1
+pkgdesc='Terminal interface for SSH connections, key management, and file transfers'
+arch=('x86_64' 'aarch64')
+url='https://github.com/soltros/sshtui'
+license=('GPL-3.0-only')
+depends=('gcc-libs' 'glibc' 'openssh')
+makedepends=('cargo' 'git')
+optdepends=('gnupg: encrypted identity backups and restoration')
+options=('!debug')
+source=("git+$url.git#commit=$_commit")
+sha256sums=('SKIP')
+
+prepare() {
+    cd "$srcdir/$pkgname"
+    cargo fetch --locked --target host-tuple
+}
+
+build() {
+    cd "$srcdir/$pkgname"
+    cargo build --release --frozen
+}
+
+package() {
+    cd "$srcdir/$pkgname"
+    install -Dm755 target/release/sshtui "$pkgdir/usr/bin/sshtui"
+    install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

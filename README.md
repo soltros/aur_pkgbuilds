@@ -33,6 +33,7 @@ Arch Linux User Repository (AUR) `PKGBUILD` recipes maintained by Soltros.
 | `hideout` | 0.9.13 | `x86_64` | GTK4/libadwaita GUI frontend for pass/GnuPG |
 | `pantheon-studio` | 0.2.0 | `x86_64`, `aarch64` | Vala/GTK4/Granite desktop entry override editor |
 | `quick-settings-tray` | 1 (`42992bb`) | `any` | GNOME Shell Quick Settings Tray extension |
+| `sshtui` | 0.1.0 | `x86_64`, `aarch64` | Ratatui SSH client with key management and file transfers |
 | `termsmith` | 0.2.0 | `x86_64`, `aarch64` | GTK4/Granite Alacritty profile manager |
 | `vpn-manager` | 0.2.0 | `any` | GTK4/libadwaita Tailscale & WireGuard profile switcher |
 | `xemu-perf` | 0.8.139 | `x86_64`, `aarch64` | Experimental Vulkan shader cache build of xemu |
@@ -46,7 +47,7 @@ On Arch Linux:
 ./build_all.sh                  # Build and install all packages one by one
 ./build_all.sh --dry-run        # Preview build order
 ./build_all.sh --build-only     # Build without installing
-./build_all.sh --package hyprland-settings # Build and install one package
+./build_all.sh --package sshtui # Build and install one package
 ```
 
 Or build a single package:
@@ -60,5 +61,6 @@ makepkg -si
 
 ```bash
 ./update_pkgbuilds.sh --dry-run   # Scan upstream releases and print report
+./update_pkgbuilds.sh --package sshtui --dry-run # Check the SSHtui main branch
 ./update_pkgbuilds.sh             # Update outdated PKGBUILDs and build/install with makepkg
 ```

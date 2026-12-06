@@ -109,6 +109,7 @@ TRACKS = {
     "termsmith": {"kind": "local"},
     "aurtui": {"kind": "commit", "repo": "soltros/aurtui", "branch": "main"},
     "hyprland-settings": {"kind": "commit", "repo": "soltros/hyprland-settings", "branch": "main"},
+    "sshtui": {"kind": "commit", "repo": "soltros/sshtui", "branch": "main"},
     "pantheon-studio": {"kind": "local"},
     "vpn-manager": {"kind": "local"},
     "quick-settings-tray": {"kind": "commit", "repo": "soltros/quick-settings-tray", "branch": "main"},
