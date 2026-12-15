@@ -1,6 +1,6 @@
 # Maintainer: Soltros <packages@soltros.info>
 pkgname=codex-bin
-pkgver=0.174.0
+pkgver=0.178.0
 pkgrel=1
 pkgdesc='OpenAI Codex CLI (prebuilt musl binary)'
 arch=('x86_64' 'aarch64')
@@ -11,9 +11,9 @@ provides=('codex')
 conflicts=('codex')
 options=('!strip')
 source_x86_64=("https://github.com/openai/codex/releases/download/rust-v${pkgver}/codex-package-x86_64-unknown-linux-musl.tar.gz")
-sha256sums_x86_64=('c354d08714521549f1b7f68de00c1eceab1672ef621f421e803ba056a7a51013')
+sha256sums_x86_64=('493626d618ba486c9322d273f475d28ab55d45301c4827f148b702a39377a84d')
 source_aarch64=("https://github.com/openai/codex/releases/download/rust-v${pkgver}/codex-package-aarch64-unknown-linux-musl.tar.gz")
-sha256sums_aarch64=('9f1bb312a958178ac3e08a1cadb39a9f1a7eaa8db49de69108e53c4500a5e90a')
+sha256sums_aarch64=('bff839b7a3e92e73b3258f3edf5c518ce2c14d25541430f1e74f8bbb2fcaeb5c')
 
 package() {
     install -dm755 "${pkgdir}/opt/codex" "${pkgdir}/usr/bin"

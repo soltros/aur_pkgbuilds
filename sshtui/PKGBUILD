@@ -1,8 +1,8 @@
 # Maintainer: Soltros <packages@soltros.info>
 pkgname=sshtui
 pkgver=0.1.0
-_commit=42caeea1a717b7afc646d4d271e998df58298fac
-pkgrel=1
+_commit=bd9d8c4c85c897bfe8c27107cddb0e474acfe248
+pkgrel=2
 pkgdesc='Terminal interface for SSH connections, key management, and file transfers'
 arch=('x86_64' 'aarch64')
 url='https://github.com/soltros/sshtui'

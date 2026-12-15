@@ -1,6 +1,6 @@
 # Maintainer: Soltros <packages@soltros.info>
 pkgname=brave-bin
-pkgver=1.100.62
+pkgver=1.101.63
 pkgrel=1
 pkgdesc='Web browser that blocks ads and trackers by default (binary release)'
 arch=('x86_64' 'aarch64')
@@ -14,9 +14,9 @@ provides=('brave-browser')
 conflicts=('brave-browser')
 options=('!strip' '!emptydirs')
 source_x86_64=("https://github.com/brave/brave-browser/releases/download/v${pkgver}/brave-browser_${pkgver}_amd64.deb")
-sha256sums_x86_64=('e27933119cbdea1effe55b03177bb83909a414a9776144bd2dd4a2e8ca137155')
+sha256sums_x86_64=('8db33b1a10e22976d1f5fd5f10de43c9b9c8dc45a2de7fcd271e20e6de650396')
 source_aarch64=("https://github.com/brave/brave-browser/releases/download/v${pkgver}/brave-browser_${pkgver}_arm64.deb")
-sha256sums_aarch64=('c93ad0647f3fbde461a0fc2281e74c728ff6422fcef0b54dfb5780dd912dc3a6')
+sha256sums_aarch64=('a67e5e09f17dd40bc024f73d8e83f46acfcea788bf0a4a157af34023bcb007cc')
 noextract=("brave-browser_${pkgver}_amd64.deb" "brave-browser_${pkgver}_arm64.deb")
 
 package() {
