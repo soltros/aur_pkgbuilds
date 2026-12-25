@@ -1,6 +1,6 @@
 # Maintainer: Soltros <packages@soltros.info>
 pkgname=silo-bin
-pkgver=1.4.0
+pkgver=1.4.1
 pkgrel=1
 pkgdesc='Browser picker with browser profile support'
 arch=('x86_64')
@@ -12,7 +12,7 @@ provides=('silo')
 conflicts=('silo')
 options=('!strip')
 source=("https://github.com/no-faff/Silo/releases/download/v${pkgver}/silo-${pkgver}-linux-x86_64.tar.gz")
-sha256sums=('107410abb714c68437394f9d8925dc2abba639579a3e41611fa7d49e8bde0877')
+sha256sums=('97b6044f395c67d405e2baa1d3f6239daa44749cb11d6bd0874be67a06674e90')
 
 package() {
     local _bundle

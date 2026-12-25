@@ -1,8 +1,8 @@
 # Maintainer: Soltros <packages@soltros.info>
 pkgname=quick-settings-tray
 pkgver=1
-_commit=42992bb4d665469961295419aba769cc3b100981
-pkgrel=1
+_commit=e7531c6a3549e85296905ad9043ab01e5c9b759f
+pkgrel=2
 pkgdesc='GNOME Shell Quick Settings Tray extension'
 arch=('any')
 url='https://github.com/soltros/quick-settings-tray'

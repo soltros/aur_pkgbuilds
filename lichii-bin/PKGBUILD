@@ -1,6 +1,6 @@
 # Maintainer: Soltros <packages@soltros.info>
 pkgname=lichii-bin
-pkgver=650
+pkgver=797
 pkgrel=1
 pkgdesc='Lichii native Nintendo Switch emulator (extracted AppImage)'
 arch=('x86_64' 'aarch64')
@@ -12,9 +12,9 @@ provides=('lichii')
 conflicts=('lichii')
 options=('!strip')
 source_x86_64=("lichii-${pkgver}-x86_64.AppImage::https://github.com/zortos293/Lichii/releases/download/build-${pkgver}/lichii-linux-x86_64.AppImage")
-sha256sums_x86_64=('cb3927b245f9f9d8f030dde6055942de4d14a11f16242a315f8e9e1dddc8359e')
+sha256sums_x86_64=('e09570a9bcc97cc88f3e0922986811b9d4458ddcde032629163257c1ddb1393b')
 source_aarch64=("lichii-${pkgver}-aarch64.AppImage::https://github.com/zortos293/Lichii/releases/download/build-${pkgver}/lichii-linux-aarch64.AppImage")
-sha256sums_aarch64=('287adc1a2e7b594cb74103a9093789a7be91f2e1858dc506c930282da2f9e67d')
+sha256sums_aarch64=('d924800223045643e567215f29cfde6aa2844c605f8c3cc45d16c87694306f7f')
 noextract=("lichii-${pkgver}-x86_64.AppImage" "lichii-${pkgver}-aarch64.AppImage")
 
 package() {
